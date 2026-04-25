@@ -5,21 +5,18 @@ Command handlers for vault and crack operations.
 """
 
 import sys
-import getpass
-from typing import Optional, List, Any
+from typing import Optional, List
 from pathlib import Path
 
-import click
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
-from rich.syntax import Syntax
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskID
-from rich.prompt import Prompt, Confirm
+from rich.progress import Progress, TextColumn
+from rich.prompt import Confirm
 
-from core.vault import Vault, VaultError, VaultLockedError, AuthenticationError, Credential
+from core.vault import Vault, VaultError, VaultLockedError, AuthenticationError
 from core.cracker import HashCracker, HashType, CrackResult
-from core.utils import Colors, Banner, SafeLogger, format_duration, mask_string
+from core.utils import SafeLogger, format_duration, mask_string
 
 
 console = Console()

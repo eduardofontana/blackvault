@@ -2,114 +2,204 @@
 
 Encrypt. Store. Break.
 
-BlackVault is a local security toolkit with two main features:
+BlackVault é uma ferramenta local de segurança com dois recursos principais:
 
-- An AES-GCM password vault protected by an Argon2id-derived master key.
-- Educational hash cracking utilities for authorized password recovery and security research.
+- Um cofre de senhas criptografado com AES-256-GCM e chave derivada com Argon2id.
+- Utilitários educacionais para identificação, geração e quebra autorizada de hashes.
 
-## Features
+## Recursos
 
-### Password Vault
+### Cofre de Senhas
 
-- AES-256-GCM authenticated encryption.
-- Argon2id key derivation.
-- One random vault salt stored in the encrypted vault header.
-- Master password is not persisted by the application.
-- Commands unlock the vault only for the lifetime of the current CLI process.
-- Clipboard copy support with auto-clear when `pyperclip` is available.
+- Criptografia autenticada com AES-256-GCM.
+- Derivação de chave com Argon2id.
+- Salt aleatório por cofre, armazenado no cabeçalho do arquivo criptografado.
+- A master password não é salva pela aplicação.
+- Cada comando desbloqueia o cofre apenas durante a execução daquele processo.
+- Cópia para área de transferência com limpeza automática quando `pyperclip` está disponível.
+- Escrita atômica do arquivo do cofre para reduzir risco de corrupção.
 
 ### Hash Cracker
 
-- MD5, SHA-1 and SHA-256 detection and hashing.
-- Wordlist attack support.
-- Brute-force attack support with input validation and maximum length guard.
-- Basic benchmarking.
+- Detecção e geração de MD5, SHA-1 e SHA-256.
+- Ataque por wordlist.
+- Ataque brute-force com validação de parâmetros e limite de tamanho.
+- Benchmark simples de algoritmos.
 
-## Installation
+## Instalação
 
-```bash
+Requisitos:
+
+- Python 3.11+
+- pip
+
+Ambiente recomendado no Windows:
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\activate
 pip install -r requirements-dev.txt
 ```
 
-## Usage
+Para instalar apenas dependências de uso:
 
-Run without installing:
+```powershell
+pip install -r requirements.txt
+```
 
-```bash
+## Como Usar
+
+Executar sem instalar o pacote:
+
+```powershell
 python run.py --help
 ```
 
-Or install in editable mode:
+Ou instalar em modo editável:
 
-```bash
+```powershell
 pip install -e .
 blackvault --help
 ```
 
-### Vault
+## Cofre
 
-```bash
-blackvault vault init
-blackvault vault add -s github.com -u user@example.com
-blackvault vault list
-blackvault vault get <credential-id>
-blackvault vault delete <credential-id>
-blackvault vault stats
-blackvault vault generate --length 20
+Criar um novo cofre:
+
+```powershell
+python run.py vault init
 ```
 
-Each vault command that reads or writes encrypted data asks for the master password unless `--master-password` is supplied:
+Adicionar uma credencial:
 
-```bash
-blackvault vault list --master-password "your-master-password"
+```powershell
+python run.py vault add -s github.com -u usuario@example.com
 ```
 
-Passing passwords in command-line arguments can expose them through shell history or process listings. Prefer interactive prompts for real use.
+Listar credenciais:
 
-### Crack
-
-```bash
-blackvault crack detect 5f4dcc3b5aa765d61d8327deb882cf99
-blackvault crack wordlist --hash <hash> --wordlist wordlists/sample.txt
-blackvault crack brute --hash <hash> --min 4 --max 6 --charset alphanum
-blackvault crack benchmark
-blackvault crack hash "mypassword" --algorithm sha256
+```powershell
+python run.py vault list
 ```
 
-## Testing
+Buscar por site, usuário ou tag:
 
-```bash
+```powershell
+python run.py vault list --search github
+```
+
+Ver uma credencial pelo ID:
+
+```powershell
+python run.py vault get <credential-id>
+```
+
+Copiar a senha para a área de transferência:
+
+```powershell
+python run.py vault get <credential-id> --copy
+```
+
+Excluir uma credencial:
+
+```powershell
+python run.py vault delete <credential-id>
+```
+
+Ver estatísticas:
+
+```powershell
+python run.py vault stats
+```
+
+Gerar uma senha:
+
+```powershell
+python run.py vault generate --length 20
+```
+
+Comandos que leem ou alteram dados criptografados pedem a master password. Também é possível passar `--master-password`, mas isso pode expor a senha no histórico do terminal ou em listagens de processo. Prefira o prompt interativo para uso real.
+
+Exemplo:
+
+```powershell
+python run.py vault list --master-password "sua-master-password"
+```
+
+## Hash Cracker
+
+Detectar tipo de hash:
+
+```powershell
+python run.py crack detect 5f4dcc3b5aa765d61d8327deb882cf99
+```
+
+Gerar hash:
+
+```powershell
+python run.py crack hash "password" --algorithm md5
+```
+
+Quebrar hash com wordlist:
+
+```powershell
+python run.py crack wordlist --hash 5f4dcc3b5aa765d61d8327deb882cf99 --wordlist wordlists/sample.txt --algorithm md5
+```
+
+Brute-force com limite controlado:
+
+```powershell
+python run.py crack brute --hash <hash> --min 4 --max 6 --charset alphanum --algorithm sha256
+```
+
+Benchmark:
+
+```powershell
+python run.py crack benchmark
+```
+
+## Testes
+
+```powershell
 python -m pytest tests -q
 ```
 
-## Security Notes
+## Onde Fica o Cofre
 
-- This project is not audited.
-- Keep backups of your vault file.
-- Use a long, unique master password.
-- Prefer interactive password prompts over command-line password flags.
-- Use hash cracking features only on systems and data you are authorized to test.
+Por padrão, o arquivo do cofre fica em:
 
-## Project Structure
+```text
+C:\Users\<seu-usuario>\.blackvault\vault.bv
+```
+
+Se você esquecer a master password, o conteúdo do cofre não pode ser recuperado. Faça backup do arquivo `vault.bv` antes de remover ou recriar o cofre.
+
+## Estrutura do Projeto
 
 ```text
 core/
-  crypto.py      AES-GCM and Argon2id helpers
-  vault.py       Password vault persistence and operations
-  cracker.py     Hash detection, wordlist and brute-force utilities
-  utils.py       CLI formatting and safe logging helpers
+  crypto.py      Criptografia AES-GCM e Argon2id
+  vault.py       Persistência e operações do cofre
+  cracker.py     Detecção, wordlist, brute-force e benchmark
+  utils.py       Utilitários de CLI, formatação e logging
 cli/
-  main.py        Click command definitions
-  commands.py    Command handlers
+  main.py        Definição dos comandos Click
+  commands.py    Handlers dos comandos
 config/
-  settings.py    User settings management
+  settings.py    Gerenciamento de configurações
 tests/
   test_crypto.py
   test_vault_integration.py
 ```
 
-## Disclaimer
+## Notas de Segurança
 
-For educational and authorized use only. Do not use this project to access systems or data without permission.
+- Este projeto não passou por auditoria de segurança.
+- Use uma master password longa e única.
+- Não passe senhas via argumento de linha de comando em uso real.
+- Mantenha backups do arquivo `vault.bv`.
+- Use os recursos de hash cracking apenas em dados e sistemas que você tem autorização para testar.
+
+## Aviso Legal
+
+Uso exclusivamente educacional e autorizado. Não use este projeto para acessar sistemas, contas ou dados sem permissão.

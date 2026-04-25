@@ -6,20 +6,17 @@ Main CLI entry point with all commands and options.
 
 import sys
 import getpass
-from typing import Optional, List
+from typing import Optional
 
 import click
 from rich.console import Console
 from rich.panel import Panel
-from rich.table import Table
-from rich import print as rprint
 
 from cli.commands import VaultCommands, CrackCommands
-from core.utils import Banner, Colors, SafeLogger, format_duration, format_bytes
+from core.utils import Banner
 
 
 console = Console()
-logger = SafeLogger()
 
 
 def _prompt_master_password(master_password: Optional[str]) -> str:

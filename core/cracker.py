@@ -5,7 +5,6 @@ Educational hash cracking utility for pentesting and security research.
 Supports MD5, SHA1, SHA256 with wordlist and brute-force attacks.
 """
 
-import os
 import re
 import string
 import hashlib
@@ -14,12 +13,11 @@ import multiprocessing
 import threading
 import time
 from typing import Optional, List, Dict, Any, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from abc import ABC, abstractmethod
 
-from rich.progress import Progress, TaskID, BarColumn, TextColumn, TimeRemainingColumn, TimeElapsedColumn
+from rich.progress import Progress, TaskID
 
 
 @dataclass
@@ -268,9 +266,7 @@ class HashCracker:
                     method="wordlist"
                 )
         
-        # Load wordlist
         loader = WordlistLoader(wordlist_path)
-        wordlist_size = loader.count()
         
         attempts = 0
         found = None
@@ -461,7 +457,6 @@ class HashCracker:
         
         charset_str = Charset.get(charset)
         generator = BruteForceGenerator(charset_str, min_length, max_length)
-        total = generator.estimate()
         
         hash_func = HashType.get_hash_func(algorithm)
         
