@@ -289,10 +289,7 @@ class CrackCommands:
         console.print()
         
         with Progress(
-            SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),
-            BarColumn(),
-            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
             console=console
         ) as progress:
             task = progress.add_task("[cyan]Cracking...", total=None)
